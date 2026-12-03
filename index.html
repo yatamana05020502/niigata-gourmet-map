@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="新潟駅から半径3km・1人1万円以内で、新潟の名産を出す38店を食べログの点数つきで地図にしました。">
+<meta name="theme-color" content="#f4efe4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="新潟駅 名産グルメ地図">
+<meta property="og:description" content="日本海の魚、地酒、へぎそば、タレカツ丼。新潟駅から半径3km・1人1万円以内の38店。">
+<meta property="og:url" content="https://yatamana05020502.github.io/niigata-gourmet-map/">
+<meta property="og:image" content="https://yatamana05020502.github.io/niigata-gourmet-map/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>新潟駅 名産グルメ地図</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a trip planner for one evening in Niigata
+   IDEA the printed food map you pick up at a station tourist desk, reached by descending from orbit
+   PICTURE opening: a drawn satellite view of Japan that dives into Niigata; then the real street map with 38 named pins
+   COLOUR paper land, river and sea blue, toki pink for the station; one colour per specialty
+   TYPE Zen Kaku Gothic New for everything, 900 for the title
+   LAYOUT laptop: title band over map + ranked list on the right; phone: title, filters, map, list */
+
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+
+.leaflet-tile::selection {
+	background: transparent;
+}
+
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+
+
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; 
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; 
+	pointer-events: auto;
+	}
+
+
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: none;
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: none;
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+
+.leaflet-default-icon-path { 
+	background-image: none;
+	}
+
+
+
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+
+
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+
+
+@media print {
+	
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+:root{color-scheme:light dark;--bg:#f4efe4;--ink:#1b2430;--muted:#5d6672;--rule:#ddd4c3;--land:#f1ebdd;--sea:#8fbcd9;--water:#9fc8e2;--waterink:#2f6f99;--park:#dce6c6;--rmin:#ffffff;--rmid:#fbe3a6;--rmaj:#f2b45a;--rail:#59606a;--halo:#f1ebdd;--toki:#d9506f;--k0:#0b6e99;--k1:#c0283a;--k2:#6d3fa0;--k3:#5c6b1e;--k4:#9a5b00;--k5:#d4460f;--k6:#1f8a4c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1822;--ink:#eef2f5;--muted:#a3afbb;--rule:#24364a;--land:#121d28;--sea:#0b3150;--water:#14466b;--waterink:#7fb8de;--park:#17301f;--rmin:#22313f;--rmid:#34485c;--rmaj:#56708a;--rail:#8d99a6;--halo:#121d28;--toki:#ff7f9a;--k0:#4cb4e0;--k1:#ff6b7a;--k2:#b892f2;--k3:#b9cb5c;--k4:#f0a640;--k5:#ff8a50;--k6:#5fd18f}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 28px;padding-block:18px 12px;padding-left:max(2.5vw,16px,env(safe-area-inset-left,0px));padding-right:max(2.5vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule)}
+h1{margin:0;font-weight:900;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.02em}
+h1 span{color:var(--toki)}
+.sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+.chips{display:flex;gap:4px 16px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.chips li{flex:none}
+.chips button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:none;border:0;padding:8px 0;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:underline 3px transparent;text-underline-offset:7px}
+.chips button i{width:11px;height:11px;border-radius:50%;background:var(--c,var(--ink));flex:none}
+.chips button small{color:var(--muted);font-size:13px}
+.chips button[aria-pressed=true]{font-weight:700;text-decoration-color:var(--c,var(--ink))}
+.chips button:focus-visible{outline:2px solid var(--toki);outline-offset:2px}
+#map{position:relative;background:var(--land)}
+.leaflet-container{background:var(--land);font-family:inherit}
+.note-err{position:absolute;left:16px;bottom:16px;z-index:500;color:var(--muted);font-size:13px}
+aside{border-left:1px solid var(--rule);overflow-y:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 18px 18px}
+aside h2{font-size:15px;font-weight:700;margin:14px 0 4px}
+aside h2 small{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+ol{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:28px 52px minmax(0,1fr);gap:0 8px;align-items:baseline;padding:10px 0;border-top:1px solid var(--rule);color:inherit;text-decoration:none}
+.row:hover .nm,.row:focus-visible .nm{text-decoration:underline}
+.row:focus-visible{outline:2px solid var(--toki);outline-offset:-2px}
+.rk{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.sc{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.nm{font-weight:700;font-size:15px;line-height:1.35}
+.gn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:2px;flex-wrap:wrap}
+.gn i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.gn b{color:var(--c);font-weight:700}
+.mt{grid-column:3;font-size:13px;color:var(--muted);margin-top:2px}
+.foot{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
+.foot a{color:inherit}
+.replay{font:inherit;font-size:13px;color:var(--ink);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+/* map layers */
+.r-minor{stroke:var(--rmin)}.r-mid{stroke:var(--rmid)}.r-major{stroke:var(--rmaj)}
+.r-rail{stroke:var(--rail)}.r-rail2{stroke:var(--land);stroke-dasharray:6 6}
+.f-sea{fill:var(--sea);fill-opacity:1}.f-water{fill:var(--water);fill-opacity:1}.f-park{fill:var(--park);fill-opacity:1}.r-stream{stroke:var(--water)}
+.z12 .r-minor,.z12 .r-mid,.z12 .f-park,.z12 .r-stream{display:none}
+.ring{stroke:var(--toki);stroke-dasharray:2 7;fill:var(--toki);fill-opacity:.035}
+.area,.lake,.ringlab,.stn{pointer-events:none}
+.area span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:14px;font-weight:700;letter-spacing:.3em;color:var(--muted);opacity:.55}
+.lake span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:14px;letter-spacing:.2em;color:var(--waterink)}
+.ringlab span{position:absolute;transform:translate(-50%,-140%);white-space:nowrap;font-size:13px;font-weight:700;color:var(--toki);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo)}
+.zlow .area,.zlow .lake{display:none}
+.stn div{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:var(--toki);border:3px solid var(--land);border-radius:3px}
+.stn span{position:absolute;left:14px;top:0;transform:translateY(-50%);white-space:nowrap;font-size:16px;font-weight:900;color:var(--toki);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 3px var(--halo)}
+.pin{position:absolute;left:0;top:0;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pin .dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--c);border:2.5px solid var(--land);box-shadow:0 0 0 1px var(--c)}
+.pin .dot::after{content:"";position:absolute;inset:-12px}
+.pin .lab{position:absolute;white-space:nowrap;font-size:13px;line-height:18px;text-shadow:0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo),0 0 4px var(--halo)}
+.pin .lab b{font-weight:700}
+.pin .lab em{font-style:normal;font-weight:700;color:var(--c);margin-left:4px}
+.pin[data-pos=r] .lab,.pin[data-pos=none]:hover .lab,.pin[data-pos=none]:focus-visible .lab,.pin.hot[data-pos=none] .lab{left:11px;top:-9px;display:block}
+.pin[data-pos=l] .lab{right:11px;top:-9px}
+.pin[data-pos=t] .lab{bottom:11px;left:0;transform:translateX(-50%)}
+.pin[data-pos=b] .lab{top:11px;left:0;transform:translateX(-50%)}
+.pin[data-pos=none] .lab{display:none}
+.pin:hover .lab b,.pin:focus-visible .lab b,.pin.hot .lab b{text-decoration:underline}
+.pin.hot .dot,.pin:hover .dot{transform:scale(1.3)}
+.pin:focus-visible{outline:none}
+.pin:focus-visible .dot{box-shadow:0 0 0 3px var(--toki)}
+.intro-on .leaflet-shops-pane{opacity:0}
+.reveal .pin .dot{animation:pop .5s cubic-bezier(.2,1.5,.4,1) var(--d,0ms) both}
+.reveal .pin .lab{animation:fadein .5s ease calc(var(--d,0ms) + 150ms) both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.leaflet-bar a{background:var(--bg);color:var(--ink);border-bottom-color:var(--rule)}
+.leaflet-bar a:hover{background:var(--land)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--muted)}
+.leaflet-control-attribution a{color:var(--muted)}
+/* opening */
+#intro{position:fixed;inset:0;z-index:3000;background:#02050c;transition:opacity .7s ease;cursor:pointer}
+#intro.out{opacity:0;pointer-events:none}
+#ic{position:absolute;inset:0;width:100%;height:100%}
+.ititle{position:absolute;left:max(5vw,16px,env(safe-area-inset-left,0px));bottom:calc(max(10vh,72px) + env(safe-area-inset-bottom,0px));color:#fff;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.ititle h2{margin:0;font-size:clamp(32px,5.4vw,60px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.ititle h2 span{color:#ff8fa8}
+.ititle p{margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.78)}
+#skip{position:absolute;right:max(4vw,16px,env(safe-area-inset-right,0px));bottom:calc(max(3vh,16px) + env(safe-area-inset-bottom,0px));background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:15px;padding:12px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+#skip:focus-visible{outline:2px solid #ff8fa8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.reveal .pin .dot,.reveal .pin .lab{animation:none}}
+@media (max-width:899px){
+html,body{height:auto}
+.app{display:block}
+header{display:block;padding-block:16px 6px}
+.chips{flex-wrap:nowrap;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+#map{height:68svh;min-height:380px}
+aside{border-left:0;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div>
+<h1>新潟駅 <span>名産グルメ</span>地図</h1>
+<p class="sub">新潟駅から半径3km、1人1万円以内の38店。店名をタップすると食べログが開きます。</p>
+</div>
+<ul class="chips" id="chips" aria-label="名産で絞り込む"></ul>
+</header>
+<div id="map" aria-label="新潟駅周辺の地図"></div>
+<aside>
+<h2 id="lh">食べログの点数順<small></small></h2>
+<ol id="list"></ol>
+<p class="foot">点数・予算は食べログ（2026年12月3日時点）。距離は新潟駅からの直線。地図が混んでいるところは、拡大すると全店の名前が出ます。地図データ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors、Natural Earth<br><button type="button" class="replay" id="replay">オープニングをもう一度見る</button></p>
+</aside>
+</div>
+<div id="intro" hidden>
+<canvas id="ic"></canvas>
+<div class="ititle" id="ititle"><h2>新潟駅 <span>名産グルメ</span>地図</h2><p>日本海の魚、地酒、へぎそば、タレカツ丼。38店へ降りていきます</p></div>
+<button type="button" id="skip">スキップ</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.0/dist/d3-geo.min.js"></script>
+<script>
+{
+const SHOPS = [{"n":"新潟本町 鈴木鮮魚","c":"海鮮・地魚","g":"海鮮丼","s":3.67,"d":1591,"dn":"￥3,000～￥3,999","ln":"￥4,000～￥4,999","note":"食堂百名店2026・海鮮丼","rv":668,"u":"https://tabelog.com/niigata/A1501/A150101/15011022/","lat":37.920176,"lng":139.046256},{"n":"葱ぼうず","c":"海鮮・地魚","g":"海鮮・日本酒","s":3.64,"d":234,"dn":"￥4,000～￥4,999","ln":"-","note":"居酒屋EAST百名店2026・日本酒バーも兼ねる","rv":692,"u":"https://tabelog.com/niigata/A1501/A150101/15000667/","lat":37.911574,"lng":139.063868},{"n":"新潟古町 而今","c":"海鮮・地魚","g":"和食・海鮮","s":3.62,"d":1910,"dn":"￥8,000～￥9,999","ln":"-","note":"","rv":87,"u":"https://tabelog.com/niigata/A1501/A150101/15020069/","lat":37.925281,"lng":139.047121},{"n":"五郎 古町店","c":"海鮮・地魚","g":"海鮮居酒屋","s":3.61,"d":1938,"dn":"￥5,000～￥5,999","ln":"-","note":"郷土料理も","rv":401,"u":"https://tabelog.com/niigata/A1501/A150101/15000064/","lat":37.924544,"lng":139.045659},{"n":"五郎 万代店","c":"海鮮・地魚","g":"海鮮居酒屋","s":3.58,"d":465,"dn":"￥4,000～￥4,999","ln":"-","note":"郷土料理も","rv":736,"u":"https://tabelog.com/niigata/A1501/A150101/15000444/","lat":37.915895,"lng":139.058653},{"n":"魚魯こ","c":"海鮮・地魚","g":"海鮮居酒屋","s":3.57,"d":357,"dn":"￥5,000～￥5,999","ln":"-","note":"郷土料理も","rv":190,"u":"https://tabelog.com/niigata/A1501/A150101/15014506/","lat":37.914791,"lng":139.058809},{"n":"千代鮨","c":"寿司","g":"寿司","s":3.61,"d":236,"dn":"￥8,000～￥9,999","ln":"￥3,000～￥3,999","note":"寿司EAST百名店2025","rv":569,"u":"https://tabelog.com/niigata/A1501/A150101/15008683/","lat":37.914152,"lng":139.062687},{"n":"寿司安","c":"寿司","g":"寿司","s":3.6,"d":1564,"dn":"￥8,000～￥9,999","ln":"￥6,000～￥7,999","note":"寿司EAST百名店2025","rv":283,"u":"https://tabelog.com/niigata/A1501/A150101/15000391/","lat":37.918091,"lng":139.045157},{"n":"立ち食い弁慶","c":"寿司","g":"立ち食い寿司","s":3.57,"d":1291,"dn":"￥2,000～￥2,999","ln":"￥3,000～￥3,999","note":"立ち食い・ピア万代","rv":543,"u":"https://tabelog.com/niigata/A1501/A150101/15017604/","lat":37.923925,"lng":139.061352},{"n":"すし いわ","c":"寿司","g":"寿司","s":3.57,"d":428,"dn":"￥6,000～￥7,999","ln":"￥4,000～￥4,999","note":"","rv":150,"u":"https://tabelog.com/niigata/A1501/A150101/15021452/","lat":37.916145,"lng":139.061224},{"n":"廻転寿司弁慶 新潟ピア万代店","c":"寿司","g":"回転寿司","s":3.55,"d":1216,"dn":"￥2,000～￥2,999","ln":"￥1,000～￥1,999","note":"回転寿司","rv":1918,"u":"https://tabelog.com/niigata/A1501/A150101/15011027/","lat":37.923251,"lng":139.060992},{"n":"せかい鮨","c":"寿司","g":"寿司","s":3.54,"d":1324,"dn":"￥6,000～￥7,999","ln":"￥3,000～￥3,999","note":"","rv":234,"u":"https://tabelog.com/niigata/A1501/A150101/15000263/","lat":37.922132,"lng":139.069886},{"n":"越後一会 十郎","c":"地酒・郷土料理","g":"郷土料理・地酒","s":3.66,"d":341,"dn":"￥5,000～￥5,999","ln":"-","note":"居酒屋EAST百名店2026・郷土料理","rv":897,"u":"https://tabelog.com/niigata/A1501/A150101/15008980/","lat":37.914841,"lng":139.059193},{"n":"かもせ屋","c":"地酒・郷土料理","g":"居酒屋・地酒","s":3.65,"d":426,"dn":"￥5,000～￥5,999","ln":"-","note":"居酒屋EAST百名店2026","rv":143,"u":"https://tabelog.com/niigata/A1501/A150101/15014726/","lat":37.909013,"lng":139.058857},{"n":"酒肴屋 いっこう","c":"地酒・郷土料理","g":"日本酒バー","s":3.63,"d":2028,"dn":"￥8,000～￥9,999","ln":"-","note":"日本酒バー","rv":138,"u":"https://tabelog.com/niigata/A1501/A150101/15002758/","lat":37.923841,"lng":139.043488},{"n":"唎酒番所 ぽんしゅ館 新潟驛店","c":"地酒・郷土料理","g":"利き酒","s":3.61,"d":129,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"駅ナカの利き酒","rv":1209,"u":"https://tabelog.com/niigata/A1501/A150101/15013945/","lat":37.911228,"lng":139.060799},{"n":"喜ぐち","c":"地酒・郷土料理","g":"郷土料理","s":3.57,"d":2112,"dn":"￥3,000～￥3,999","ln":"-","note":"郷土料理","rv":300,"u":"https://tabelog.com/niigata/A1501/A150101/15002367/","lat":37.927007,"lng":139.046128},{"n":"美酒佳肴よんよん","c":"地酒・郷土料理","g":"日本酒バー","s":3.55,"d":276,"dn":"￥3,000～￥3,999","ln":"～￥999","note":"日本酒バー","rv":52,"u":"https://tabelog.com/niigata/A1501/A150101/15019641/","lat":37.911532,"lng":139.064353},{"n":"そば処 新ばし","c":"へぎそば","g":"へぎそば","s":3.51,"d":2166,"dn":"￥2,000～￥2,999","ln":"￥1,000～￥1,999","note":"口コミに「へぎそば」あり（店PRでは未確認）","rv":73,"u":"https://tabelog.com/niigata/A1501/A150101/15019759/","lat":37.92432,"lng":139.041967},{"n":"越後長岡小嶋屋 新潟駅前店","c":"へぎそば","g":"へぎそば","s":3.5,"d":205,"dn":"￥2,000～￥2,999","ln":"￥1,000～￥1,999","note":"","rv":111,"u":"https://tabelog.com/niigata/A1501/A150101/15024562/","lat":37.912654,"lng":139.059087},{"n":"須坂屋そば 新潟駅前店","c":"へぎそば","g":"へぎそば","s":3.49,"d":288,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"","rv":1242,"u":"https://tabelog.com/niigata/A1501/A150101/15000031/","lat":37.914259,"lng":139.059227},{"n":"越後長岡 小嶋屋 CoCoLo新潟店","c":"へぎそば","g":"へぎそば","s":3.49,"d":30,"dn":"￥2,000～￥2,999","ln":"￥1,000～￥1,999","note":"駅ナカ","rv":285,"u":"https://tabelog.com/niigata/A1501/A150101/15023914/","lat":37.912278,"lng":139.061713},{"n":"へぎ蕎麦 けんしん 新潟本店","c":"へぎそば","g":"へぎそば","s":3.34,"d":233,"dn":"￥3,000～￥3,999","ln":"-","note":"","rv":82,"u":"https://tabelog.com/niigata/A1501/A150101/15019894/","lat":37.914157,"lng":139.062581},{"n":"とんかつ政ちゃん 姥ケ山店","c":"タレカツ丼","g":"タレカツ丼","s":3.57,"d":2641,"dn":"-","ln":"￥2,000～￥2,999","note":"昼のみ","rv":138,"u":"https://tabelog.com/niigata/A1501/A150101/15007735/","lat":37.889709,"lng":139.070804},{"n":"とんかつ太郎","c":"タレカツ丼","g":"タレカツ丼","s":3.56,"d":1787,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"古町","rv":1168,"u":"https://tabelog.com/niigata/A1501/A150101/15000010/","lat":37.920605,"lng":139.043962},{"n":"とんかつ政ちゃん 沼垂本店","c":"タレカツ丼","g":"タレカツ丼","s":3.51,"d":1419,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"","rv":566,"u":"https://tabelog.com/niigata/A1501/A150101/15000017/","lat":37.924529,"lng":139.066057},{"n":"とんかつ政ちゃん 新潟駅前店","c":"タレカツ丼","g":"タレカツ丼","s":3.49,"d":168,"dn":"￥2,000～￥2,999","ln":"￥1,000～￥1,999","note":"","rv":568,"u":"https://tabelog.com/niigata/A1501/A150101/15019143/","lat":37.91345,"lng":139.062598},{"n":"政家 新潟駅南店","c":"タレカツ丼","g":"タレカツ丼","s":3.49,"d":485,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"","rv":340,"u":"https://tabelog.com/niigata/A1501/A150101/15002161/","lat":37.908428,"lng":139.063925},{"n":"とんかつ太郎 CoCoLo新潟店","c":"タレカツ丼","g":"タレカツ丼","s":3.49,"d":83,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"駅ナカ","rv":264,"u":"https://tabelog.com/niigata/A1501/A150101/15023806/","lat":37.912116,"lng":139.060455},{"n":"三吉屋 駅南けやき通り店","c":"新潟ラーメン","g":"ラーメン","s":3.63,"d":313,"dn":"～￥999","ln":"～￥999","note":"あっさり醤油（推論）","rv":750,"u":"https://tabelog.com/niigata/A1501/A150101/15002652/","lat":37.90948,"lng":139.061194},{"n":"三吉屋 西堀本店","c":"新潟ラーメン","g":"ラーメン","s":3.6,"d":1858,"dn":"～￥999","ln":"～￥999","note":"あっさり醤油（推論）","rv":475,"u":"https://tabelog.com/niigata/A1501/A150101/15000020/","lat":37.920853,"lng":139.043209},{"n":"ラーメン東横 笹口店","c":"新潟ラーメン","g":"ラーメン","s":3.59,"d":613,"dn":"￥1,000～￥1,999","ln":"～￥999","note":"濃厚味噌（推論）","rv":770,"u":"https://tabelog.com/niigata/A1501/A150101/15000026/","lat":37.907612,"lng":139.065072},{"n":"吟醸味噌らーめん まごころ亭","c":"新潟ラーメン","g":"ラーメン","s":3.58,"d":1723,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"味噌（店名）","rv":436,"u":"https://tabelog.com/niigata/A1501/A150101/15018279/","lat":37.89749,"lng":139.067275},{"n":"燕三条 酒麺亭 潤","c":"新潟ラーメン","g":"ラーメン","s":3.56,"d":146,"dn":"￥1,000～￥1,999","ln":"￥1,000～￥1,999","note":"燕三条背脂（店名）","rv":623,"u":"https://tabelog.com/niigata/A1501/A150101/15023804/","lat":37.91227,"lng":139.063027},{"n":"青島食堂 東堀店","c":"新潟ラーメン","g":"ラーメン","s":3.44,"d":1807,"dn":"～￥999","ln":"～￥999","note":"長岡生姜醤油（推論）","rv":281,"u":"https://tabelog.com/niigata/A1501/A150101/15000023/","lat":37.91588,"lng":139.041319},{"n":"笹川餅屋","c":"笹団子・B級グルメ","g":"笹団子","s":3.63,"d":1804,"dn":"-","ln":"～￥999","note":"和菓子・甘味処EAST百名店2026・笹団子。店PR「新潟名産笹団子の火付け役」","rv":348,"u":"https://tabelog.com/niigata/A1501/A150101/15008934/","lat":37.919001,"lng":139.042681},{"n":"名物 万代そば","c":"笹団子・B級グルメ","g":"バスセンターのカレー","s":3.49,"d":714,"dn":"～￥999","ln":"～￥999","note":"バスセンターのカレー","rv":3669,"u":"https://tabelog.com/niigata/A1501/A150101/15002517/","lat":37.91679,"lng":139.055558},{"n":"みかづき 万代店","c":"笹団子・B級グルメ","g":"イタリアン焼きそば","s":3.39,"d":682,"dn":"～￥999","ln":"～￥999","note":"新潟イタリアン（ソース焼きそば）","rv":907,"u":"https://tabelog.com/niigata/A1501/A150101/15000142/","lat":37.916414,"lng":139.055606}];
+const CATS = ['海鮮・地魚','寿司','地酒・郷土料理','へぎそば','タレカツ丼','新潟ラーメン','笹団子・B級グルメ'];
+const STATION = [37.912244, 139.061329];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen = b => !b || b === '-' ? '' : b.replace(/￥/g, '¥').replace(/～¥/g, '〜').replace(/～/g, '〜').replace(/^〜/, '〜¥');
+const km = d => d >= 1000 ? (d / 1000).toFixed(1) + 'km' : d + 'm';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+SHOPS.forEach((s, i) => { s.k = CATS.indexOf(s.c); s.id = i; });
+let filter = -1;
+
+const map = L.map('map', { zoomSnap: .5, minZoom: 12, maxZoom: 18, attributionControl: true, zoomControl: true });
+map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+map.createPane('base').style.zIndex = 300;
+map.createPane('labels').style.zIndex = 450;
+map.createPane('shops').style.zIndex = 620;
+map.createPane('stnp').style.zIndex = 640;
+const fitBox = () => L.latLngBounds(SHOPS.map(s => [s.lat, s.lng]).concat([STATION]));
+map.fitBounds(fitBox(), { padding: [36, 36] });
+
+// base map
+const layers = {};
+const WEIGHTS = { minor: [.4, .6, 1, 1.7, 3, 5, 9], mid: [1, 1.3, 2, 3, 4.6, 7, 12], major: [1.6, 2.4, 3.2, 4.6, 6.6, 10, 16], rail: [1.2, 1.6, 2, 2.6, 3.4, 4.4, 6], stream: [1, 1.5, 2, 3, 5, 8, 12] };
+const dec = f => { const o = []; let y = 0, x = 0; for (let i = 0; i < f.length; i += 2) { y += f[i]; x += f[i + 1]; o.push([y / 1e5, x / 1e5]); } return o; };
+function restyle() {
+  const z = clamp(Math.floor(map.getZoom()) - 12, 0, 6);
+  for (const k in WEIGHTS) if (layers[k]) layers[k].setStyle({ weight: WEIGHTS[k][z] });
+  if (layers.rail2) layers.rail2.setStyle({ weight: WEIGHTS.rail[z] * .5 });
+  const c = map.getContainer().classList; c.toggle('zlow', map.getZoom() < 14); c.toggle('z12', map.getZoom() < 13);
+}
+const opt = (cls, extra) => Object.assign({ pane: 'base', interactive: false, className: cls, smoothFactor: 1, lineCap: 'round', lineJoin: 'round' }, extra);
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const pBase = getJSON('basemap.json'), pWide = getJSON('wide.json');
+Promise.all([pBase, pWide]).then(([bm, wd]) => {
+  const poly = (arr, cls) => arr && arr.length && L.polygon(arr.map(p => p.map(dec)), opt(cls, { stroke: false, fillRule: 'evenodd' })).addTo(map);
+  poly(wd.sea, 'f-sea'); poly(bm.park, 'f-park'); poly(wd.water, 'f-water'); poly(bm.water, 'f-water');
+  const line = (k, arr, cls, extra) => { if (arr && arr.length) layers[k] = L.polyline(arr.map(dec), opt(cls, extra)).addTo(map); };
+  line('stream', bm.stream, 'r-stream'); line('minor', bm.minor, 'r-minor'); line('mid', bm.mid, 'r-mid'); line('major', wd.major, 'r-major'); line('rail', wd.rail, 'r-rail');
+  line('rail2', wd.rail, 'r-rail2', { lineCap: 'butt' });
+  bm.areas.forEach(([n, la, lo]) => L.marker([la, lo], { pane: 'labels', interactive: false, keyboard: false, icon: L.divIcon({ className: 'area', html: '<span>' + esc(n) + '</span>', iconSize: [0, 0] }) }).addTo(map));
+  (bm.lakes || []).forEach(([n, la, lo]) => L.marker([la, lo], { pane: 'labels', interactive: false, keyboard: false, icon: L.divIcon({ className: 'lake', html: '<span>' + esc(n) + '</span>', iconSize: [0, 0] }) }).addTo(map));
+  const [S, W, N, E] = wd.bbox; map.setMaxBounds([[S, W], [N, E]]);
+  restyle();
+}).catch(() => { const n = document.createElement('p'); n.className = 'note-err'; n.textContent = '道路や川のデータを読み込めませんでした。店の位置と名前は表示しています。'; document.getElementById('map').appendChild(n); });
+
+L.circle(STATION, { radius: 3000, pane: 'base', interactive: false, className: 'ring', weight: 2 }).addTo(map);
+L.marker([STATION[0] + 3000 / 111320, STATION[1]], { pane: 'labels', interactive: false, keyboard: false, icon: L.divIcon({ className: 'ringlab', html: '<span>新潟駅から3km</span>', iconSize: [0, 0] }) }).addTo(map);
+L.marker(STATION, { pane: 'stnp', interactive: false, keyboard: false, icon: L.divIcon({ className: 'stn', html: '<div></div><span>新潟駅</span>', iconSize: [0, 0] }) }).addTo(map);
+
+// shop pins
+SHOPS.forEach(s => {
+  const html = `<a class="pin" data-pos="r" style="--c:var(--k${s.k})" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.n + '（' + s.g + '）食べログ ' + s.s)}"><span class="dot"></span><span class="lab"><b>${esc(s.n)}</b><em>${esc(s.g)}</em></span></a>`;
+  s.m = L.marker([s.lat, s.lng], { pane: 'shops', keyboard: false, riseOnHover: true, zIndexOffset: Math.round(s.s * 100), icon: L.divIcon({ className: 'pin-wrap', html, iconSize: [0, 0] }) });
+});
+
+// label placement: higher score first, four candidate sides inside the view, skip when nothing fits
+const ctx = document.createElement('canvas').getContext('2d');
+const FONT = '"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif';
+function measure() { SHOPS.forEach(s => { ctx.font = '700 13px ' + FONT; s.w = ctx.measureText(s.n).width + 4 + ctx.measureText(s.g).width + 6; s.h = 18; }); }
+const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+function relabel() {
+  const vis = SHOPS.filter(s => filter < 0 || s.k === filter);
+  const { x: MW, y: MH } = map.getSize();
+  const occ = [[0, 0, 52, 92, null], [MW - 230, MH - 22, MW, MH, null]];
+  const st = map.latLngToContainerPoint(STATION); occ.push([st.x - 10, st.y - 12, st.x + 70, st.y + 12, null]);
+  vis.forEach(s => { s.p = map.latLngToContainerPoint([s.lat, s.lng]); occ.push([s.p.x - 9, s.p.y - 9, s.p.x + 9, s.p.y + 9, s]); });
+  const inside = r => r[0] >= 4 && r[1] >= 4 && r[2] <= MW - 4 && r[3] <= MH - 4;
+  [...vis].sort((a, b) => b.s - a.s || b.rv - a.rv).forEach(s => {
+    const { x, y } = s.p, w = s.w, h = s.h, g = 11;
+    const cands = [['r', x + g, y - h / 2], ['l', x - g - w, y - h / 2], ['t', x - w / 2, y - g - h], ['b', x - w / 2, y + g]];
+    let pos = 'none';
+    for (const [k, cx, cy] of cands) { const r = [cx - 1, cy, cx + w + 1, cy + h]; if (inside(r) && !occ.some(o => o[4] !== s && hit(o, r))) { pos = k; occ.push([...r, s]); break; } }
+    const el = s.m.getElement(); if (el) el.firstElementChild.dataset.pos = pos;
+  });
+}
+map.on('zoomend', () => { restyle(); relabel(); });
+map.on('moveend', relabel);
+
+// drag on a pin must not open the link
+let dragging = false;
+map.on('dragstart', () => { dragging = true; });
+map.on('dragend', () => setTimeout(() => { dragging = false; }, 80));
+document.getElementById('map').addEventListener('click', e => { if (dragging && e.target.closest('.pin')) e.preventDefault(); }, true);
+
+// filters and ranked list
+const chips = document.getElementById('chips'), list = document.getElementById('list');
+function renderChips() {
+  const all = `<li><button type="button" data-k="-1" aria-pressed="${filter < 0}">すべて <small>${SHOPS.length}</small></button></li>`;
+  chips.innerHTML = all + CATS.map((c, k) => `<li><button type="button" data-k="${k}" style="--c:var(--k${k})" aria-pressed="${filter === k}"><i></i>${esc(c)} <small>${SHOPS.filter(s => s.k === k).length}</small></button></li>`).join('');
+}
+function render() {
+  renderChips();
+  SHOPS.forEach(s => { const on = filter < 0 || s.k === filter; if (on && !map.hasLayer(s.m)) s.m.addTo(map); if (!on && map.hasLayer(s.m)) s.m.remove(); });
+  const vis = SHOPS.filter(s => filter < 0 || s.k === filter).sort((a, b) => b.s - a.s || b.rv - a.rv);
+  document.querySelector('#lh small').textContent = vis.length + '店';
+  list.innerHTML = vis.map((s, i) => {
+    const bud = [yen(s.dn) && '夜 ' + yen(s.dn), yen(s.ln) && '昼 ' + yen(s.ln)].filter(Boolean).join('　');
+    return `<li><a class="row" data-id="${s.id}" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer" style="--c:var(--k${s.k})"><span class="rk">${i + 1}</span><span class="sc">${s.s.toFixed(2)}</span><span><span class="nm">${esc(s.n)}</span><span class="gn"><i></i><b>${esc(s.g)}</b>駅から${km(s.d)}</span></span><span class="mt">${esc(bud)}${s.note ? '<br>' + esc(s.note) : ''}</span></a></li>`;
+  }).join('');
+  relabel();
+}
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = +b.dataset.k; render(); const vis = SHOPS.filter(s => filter < 0 || s.k === filter); map.fitBounds(L.latLngBounds(vis.map(s => [s.lat, s.lng]).concat([STATION])), { padding: [40, 40], maxZoom: 16 }); });
+const hot = (id, on) => { const s = SHOPS[id]; const el = s && s.m.getElement(); if (!el) return; el.firstElementChild.classList.toggle('hot', on); s.m.setZIndexOffset(on ? 5000 : Math.round(s.s * 100)); };
+list.addEventListener('mouseover', e => { const r = e.target.closest('.row'); if (r) hot(+r.dataset.id, true); });
+list.addEventListener('mouseout', e => { const r = e.target.closest('.row'); if (r) hot(+r.dataset.id, false); });
+list.addEventListener('focusin', e => { const r = e.target.closest('.row'); if (r) hot(+r.dataset.id, true); });
+list.addEventListener('focusout', e => { const r = e.target.closest('.row'); if (r) hot(+r.dataset.id, false); });
+
+measure(); render();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); relabel(); });
+new ResizeObserver(() => { map.invalidateSize(); relabel(); }).observe(document.getElementById('map'));
+
+// ---------- opening: drawn satellite view of Japan diving into Niigata ----------
+const FIT_C = map.getCenter(), FIT_Z = map.getZoom();
+const intro = document.getElementById('intro'), IC = document.getElementById('ic'), ic = IC.getContext('2d');
+const OFF = document.createElement('canvas'), oc = OFF.getContext('2d');
+const titleEl = document.getElementById('ititle');
+let raf = 0, t0 = 0, running = false, EARTH = null, WD = null, VW = 0, VH = 0;
+const pEarth = getJSON('earth.json');
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
+const SAT = { space: '#02050c', oc0: '#1d5794', oc1: '#03122a', land: '#3c5a2c', landN: '#5b5a3f', landS: '#2f5a2a', plain: '#a3ac72' };
+const PAL = { light: { sea: '#8fbcd9', land: '#f1ebdd', water: '#9fc8e2', major: '#f2b45a', rail: '#59606a', toki: '#d9506f', halo: '#f1ebdd' },
+              dark: { sea: '#0b3150', land: '#121d28', water: '#14466b', major: '#56708a', rail: '#8d99a6', toki: '#ff7f9a', halo: '#121d28' } };
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const STARS = Array.from({ length: 260 }, () => [rnd(), rnd(), rnd() * 1.2 + .3, rnd() * .7 + .3]);
+const CLOUDS = [];
+for (let i = 0; i < 18; i++) { // winter cloud streets over the Sea of Japan, NW to SE
+  let lo = 128.5 + rnd() * 8.5, la = 37.8 + rnd() * 6.8; const n = 9 + rnd() * 9;
+  for (let j = 0; j < n; j++) { CLOUDS.push([lo + (rnd() - .5) * .2, la + (rnd() - .5) * .2, 14 + rnd() * 14, .13 + rnd() * .13, 1]); lo += .2 + rnd() * .1; la -= .14 + rnd() * .06; }
+}
+for (let i = 0; i < 16; i++) { const clo = 140 + rnd() * 18, cla = 23 + rnd() * 15; for (let j = 0; j < 10; j++) CLOUDS.push([clo + (rnd() - .5) * 2.6, cla + (rnd() - .5) * 1.8, 16 + rnd() * 34, .1 + rnd() * .14, 0]); }
+for (let i = 0; i < 8; i++) { const clo = 112 + rnd() * 14, cla = 22 + rnd() * 16; for (let j = 0; j < 7; j++) CLOUDS.push([clo + (rnd() - .5) * 3, cla + (rnd() - .5) * 2, 30 + rnd() * 40, .08 + rnd() * .1, 0]); }
+for (let i = 0; i < 9; i++) CLOUDS.push([138.75 + rnd() * .6, 37.82 + rnd() * .3, 3 + rnd() * 5, .22 + rnd() * .2, 1]);
+const proj = d3.geoOrthographic && d3.geoOrthographic().clipAngle(90);
+const path = proj && d3.geoPath(proj, ic);
+const decLL = f => { const o = new Float64Array(f.length); let y = 0, x = 0; for (let i = 0; i < f.length; i += 2) { y += f[i]; x += f[i + 1]; o[i] = x / 1e5; o[i + 1] = y / 1e5; } return o; };
+const sizeIntro = () => { const dpr = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; for (const c of [IC, OFF]) { c.width = Math.round(VW * dpr); c.height = Math.round(VH * dpr); } ic.setTransform(dpr, 0, 0, dpr, 0, 0); oc.setTransform(dpr, 0, 0, dpr, 0, 0); };
+const s12 = 256 * 2 ** 12 / (2 * Math.PI * Math.cos(FIT_C.lat * Math.PI / 180));
+function keys() {
+  const mn = Math.min(VW, VH), R0 = mn * .42, sJ = mn * 3.3, r = document.getElementById('map').getBoundingClientRect();
+  return { sJ, mapC: [r.left + r.width / 2, r.top + r.height / 2], k: [
+    { t: 0, lon: 124, lat: 27, s: R0 }, { t: 1.4, lon: 136.4, lat: 35.4, s: R0 * 1.5 }, { t: 3.0, lon: 138.3, lat: 37.3, s: sJ },
+    { t: 3.5, lon: 138.6, lat: 37.6, s: sJ * 1.15 }, { t: 5.8, lon: FIT_C.lng, lat: FIT_C.lat, s: s12 }] };
+}
+const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+function pose(t) {
+  const K = keys(), k = K.k; let i = 0; while (i < k.length - 2 && t >= k[i + 1].t) i++;
+  const a = k[i], b = k[i + 1], u = clamp((t - a.t) / (b.t - a.t), 0, 1);
+  const last = i === k.length - 2, ps = ease(u), pc = last ? 1 - (1 - u) ** 4 : i === 1 ? 1 - (1 - u) ** 3 : ease(u);
+  const s = Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * ps);
+  const ax = last ? VW / 2 + (K.mapC[0] - VW / 2) * pc : VW / 2, ay = last ? VH / 2 + (K.mapC[1] - VH / 2) * pc : VH / 2;
+  return { lon: a.lon + (b.lon - a.lon) * pc, lat: a.lat + (b.lat - a.lat) * pc, s, ax, ay, sJ: K.sJ, end: t >= k[k.length - 1].t };
+}
+const lgr = (s, a, b) => clamp((Math.log(s) - Math.log(a)) / (Math.log(b) - Math.log(a)), 0, 1);
+const bump = (t, a, b, c, d) => t < a || t > d ? 0 : t < b ? (t - a) / (b - a) : t > c ? 1 - (t - c) / (d - c) : 1;
+function polyPath(c, polys) { c.beginPath(); for (const p of polys) for (const ring of p) { for (let i = 0; i < ring.length; i += 2) { const q = proj([ring[i], ring[i + 1]]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); } c.closePath(); } }
+function linePath(c, lines) { c.beginPath(); for (const ln of lines) for (let i = 0; i < ln.length; i += 2) { const q = proj([ln[i], ln[i + 1]]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); } }
+function label(text, x, y, size, fill, halo, alpha, weight = 700, align = 'left') {
+  if (alpha <= 0) return; ic.globalAlpha = alpha; ic.font = `${weight} ${size}px ${FONT}`; ic.textAlign = align; ic.textBaseline = 'middle';
+  ic.lineWidth = 4; ic.strokeStyle = halo; ic.lineJoin = 'round'; ic.strokeText(text, x, y); ic.fillStyle = fill; ic.fillText(text, x, y); ic.globalAlpha = 1;
+}
+function frame(t) {
+  const P = pose(t), M = isDark() ? PAL.dark : PAL.light, W = VW, H = VH;
+  proj.rotate([-P.lon, -P.lat]).scale(P.s).translate([P.ax, P.ay]).precision(P.s > 3000 ? 0 : .6);
+  const m = smooth(lgr(P.s, P.sJ * 1.4, P.sJ * 30));
+  ic.fillStyle = SAT.space; ic.fillRect(0, 0, W, H);
+  const sa = 1 - smooth(lgr(P.s, Math.min(W, H) * .6, Math.max(W, H) * 1.2));
+  if (sa > 0) { ic.fillStyle = '#fff'; for (const [x, y, r, a] of STARS) { ic.globalAlpha = a * sa; ic.fillRect(x * W, y * H, r, r); } ic.globalAlpha = 1; }
+  if (P.s < 5 * Math.max(W, H)) { const g = ic.createRadialGradient(P.ax, P.ay, P.s * .97, P.ax, P.ay, P.s * 1.16); g.addColorStop(0, 'rgba(120,185,255,.55)'); g.addColorStop(1, 'rgba(120,185,255,0)'); ic.fillStyle = g; ic.beginPath(); ic.arc(P.ax, P.ay, P.s * 1.16, 0, 7); ic.fill(); }
+  const oceanG = ic.createRadialGradient(P.ax - P.s * .35, P.ay - P.s * .4, 0, P.ax, P.ay, P.s);
+  oceanG.addColorStop(0, mix(SAT.oc0, M.sea, m)); oceanG.addColorStop(1, mix(SAT.oc1, M.sea, m));
+  ic.beginPath(); path({ type: 'Sphere' }); ic.fillStyle = oceanG; ic.fill();
+  const landC = ic.createLinearGradient(0, P.ay - P.s * .9, 0, P.ay + P.s * .9);
+  landC.addColorStop(0, mix(SAT.landN, M.land, m)); landC.addColorStop(.5, mix(SAT.land, M.land, m)); landC.addColorStop(1, mix(SAT.landS, M.land, m));
+  const lw = clamp(P.s * .0016, 1, 26);
+  const sh = 1 - smooth(lgr(P.s, P.sJ * 1.2, P.sJ * 4));
+  const shade = () => { if (sh <= 0) return; ic.save(); ic.clip(); ic.strokeStyle = SAT.plain; for (const [f, a] of [[3.2, .09], [1.8, .12], [.8, .16]]) { ic.globalAlpha = sh * a; ic.lineWidth = lw * f; ic.stroke(); } ic.restore(); };
+  ic.beginPath(); path(EARTH.world); path(EARTH.japan); ic.fillStyle = landC; ic.fill(); shade();
+  const o = smooth(lgr(P.s, P.sJ * 4, P.sJ * 10));
+  if (o > 0 && WD) {
+    ic.globalAlpha = o; polyPath(ic, WD.sea); ic.fillStyle = oceanG; ic.fill('evenodd');
+    polyPath(ic, WD.land); ic.fillStyle = landC; ic.fill('evenodd'); ic.globalAlpha = 1;
+  }
+  const od = smooth(lgr(P.s, P.sJ * 3, P.sJ * 25));
+  if (od > 0 && WD) {
+    oc.clearRect(0, 0, W, H); oc.lineCap = 'round'; oc.lineJoin = 'round';
+    polyPath(oc, WD.water); oc.fillStyle = mix(SAT.oc0, M.water, m); oc.fill('evenodd');
+    const k = clamp(P.s / s12, .25, 1);
+    linePath(oc, WD.major); oc.strokeStyle = M.major; oc.lineWidth = 1.6 * k; oc.stroke();
+    linePath(oc, WD.rail); oc.strokeStyle = M.rail; oc.lineWidth = 1.2 * k; oc.stroke();
+    const sp = proj([STATION[1], STATION[0]]), R = 38000 / 6371000 * P.s;
+    const g = oc.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], R); g.addColorStop(0, '#000'); g.addColorStop(.72, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    oc.globalCompositeOperation = 'destination-in'; oc.fillStyle = g; oc.fillRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
+    ic.globalAlpha = od; ic.drawImage(OFF, 0, 0, W, H); ic.globalAlpha = 1;
+  }
+  const ca = 1 - smooth(lgr(P.s, P.sJ * 1.3, P.sJ * 14));
+  if (ca > 0) {
+    const ctr = [P.lon, P.lat];
+    for (const [lo, la, r, a, streak] of CLOUDS) {
+      const c = [lo + t * .05, la];
+      if (d3.geoDistance(c, ctr) > 1.4) continue;
+      const q = proj(c), rp = r / 6371 * P.s, ext = rp * (streak ? 2.8 : 1.2);
+      if (q[0] + ext < 0 || q[0] - ext > W || q[1] + ext < 0 || q[1] - ext > H || rp > 6 * Math.max(W, H)) continue;
+      ic.save(); ic.translate(q[0], q[1]);
+      if (streak) { const q2 = proj([c[0] + .3, c[1] - .2]); ic.rotate(Math.atan2(q2[1] - q[1], q2[0] - q[0])); ic.scale(2.8, 1); } else ic.scale(1.2, 1);
+      const g = ic.createRadialGradient(0, 0, 0, 0, 0, rp);
+      g.addColorStop(0, `rgba(255,255,255,${a * ca})`); g.addColorStop(.45, `rgba(250,252,255,${a * ca * .6})`); g.addColorStop(1, 'rgba(250,252,255,0)');
+      ic.fillStyle = g; ic.beginPath(); ic.arc(0, 0, rp, 0, 7); ic.fill(); ic.restore();
+    }
+  }
+  const sp = proj([STATION[1], STATION[0]]);
+  const ra = smooth(lgr(P.s, s12 / 8, s12 * .7));
+  if (ra > 0) { ic.globalAlpha = ra; ic.setLineDash([2, 7]); ic.strokeStyle = M.toki; ic.lineWidth = 2; ic.beginPath(); ic.arc(sp[0], sp[1], 3000 / 6371000 * P.s, 0, 7); ic.stroke(); ic.setLineDash([]); ic.globalAlpha = 1; }
+  const sea = proj([134.6, 40.3]), sado = proj([138.2, 38.0]);
+  label('日本海', sea[0], sea[1], 17, 'rgba(255,255,255,.92)', 'rgba(0,20,50,.55)', bump(t, 2.2, 2.7, 3.9, 4.4) * (1 - m), 700, 'center');
+  label('佐渡', sado[0] - 8, sado[1], 14, 'rgba(255,255,255,.9)', 'rgba(0,20,50,.55)', bump(t, 2.9, 3.3, 4.0, 4.5) * (1 - m), 700, 'right');
+  const pa = bump(t, 2.6, 3.0, 4.6, 5.0);
+  if (pa > 0) {
+    const ph = (t * 1.1) % 1;
+    ic.globalAlpha = pa * (1 - ph); ic.strokeStyle = '#ff8fa8'; ic.lineWidth = 2; ic.beginPath(); ic.arc(sp[0], sp[1], 7 + ph * 30, 0, 7); ic.stroke();
+    ic.globalAlpha = pa; ic.fillStyle = '#ff8fa8'; ic.beginPath(); ic.arc(sp[0], sp[1], 6, 0, 7); ic.fill(); ic.lineWidth = 2; ic.strokeStyle = '#fff'; ic.stroke(); ic.globalAlpha = 1;
+    label('新潟', sp[0] + 14, sp[1], 20, '#fff', 'rgba(0,20,50,.6)', pa, 900);
+  }
+  const sta = bump(t, 4.6, 5.1, 99, 100);
+  if (sta > 0) {
+    ic.globalAlpha = sta; ic.fillStyle = M.land; ic.beginPath(); ic.roundRect(sp[0] - 9, sp[1] - 9, 18, 18, 3); ic.fill();
+    ic.fillStyle = M.toki; ic.beginPath(); ic.roundRect(sp[0] - 6, sp[1] - 6, 12, 12, 1); ic.fill(); ic.globalAlpha = 1;
+    label('新潟駅', sp[0] + 14, sp[1], 16, M.toki, M.halo, sta, 900);
+  }
+  titleEl.style.opacity = bump(t, -1, 0, 1.7, 2.4);
+  return P.end;
+}
+function reveal(stagger) {
+  document.body.classList.remove('intro-on');
+  [...SHOPS].sort((a, b) => b.s - a.s).forEach((s, i) => { const el = s.m.getElement(); if (el) el.firstElementChild.style.setProperty('--d', (stagger ? i * 45 : 0) + 'ms'); });
+  if (stagger) { map.getContainer().classList.add('reveal'); setTimeout(() => map.getContainer().classList.remove('reveal'), 3200); }
+  relabel();
+}
+function finish(skipped) {
+  if (!running) return; running = false; cancelAnimationFrame(raf);
+  intro.classList.add('out');
+  if (skipped) { map.setView(FIT_C, FIT_Z, { animate: false }); setTimeout(() => { intro.hidden = true; }, 700); reveal(false); return; }
+  setTimeout(() => {
+    intro.hidden = true;
+    map.once('moveend', () => reveal(true));
+    map.flyTo(FIT_C, FIT_Z, { duration: 1.3 });
+  }, 650);
+}
+function loop(now) {
+  if (!running) return;
+  const t = (now - t0) / 1000;
+  let done = false;
+  try { done = frame(t); } catch (e) { finish(true); return; }
+  if (done) finish(false); else raf = requestAnimationFrame(loop);
+}
+function startIntro() {
+  if (running || !proj) return;
+  running = true; document.body.classList.add('intro-on');
+  intro.classList.remove('out'); intro.hidden = false; titleEl.style.opacity = 1; sizeIntro();
+  ic.fillStyle = SAT.space; ic.fillRect(0, 0, VW, VH);
+  map.setView(FIT_C, 12, { animate: false });
+  Promise.all([pEarth, pWide]).then(([e, w]) => {
+    if (!running) return;
+    EARTH = e; WD = WD || { sea: w.sea.map(p => p.map(decLL)), land: w.land.map(p => p.map(decLL)), water: w.water.map(p => p.map(decLL)), major: w.major.map(decLL), rail: w.rail.map(decLL) };
+    t0 = performance.now(); raf = requestAnimationFrame(loop);
+  }).catch(() => finish(true));
+}
+intro.addEventListener('click', () => finish(true));
+document.getElementById('skip').addEventListener('click', e => { e.stopPropagation(); finish(true); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && running) finish(true); });
+addEventListener('resize', () => { if (running) sizeIntro(); });
+document.getElementById('replay').addEventListener('click', () => { if (filter >= 0) { filter = -1; render(); } scrollTo(0, 0); startIntro(); });
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && proj && typeof ic.roundRect === 'function') startIntro();
+}
+</script>
+
+</body>
+</html>
